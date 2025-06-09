@@ -17,7 +17,10 @@ type: .dynamic,
     targets: [
         .target(
             name: "TinyStorage",
-            dependencies: []
+            dependencies: [],
+//            swiftSettings: [.swiftLanguageMode(.v5)]
+
+            
         ),
         .testTarget(
             name: "TinyStorageTests",

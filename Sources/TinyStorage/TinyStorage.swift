@@ -95,7 +95,7 @@ public final class TinyStorage: Sendable {
     /// - Parameters:
     ///   - type: The `Codable`-conforming type that the retrieved value should be decoded into.
     ///   - key: The key at which the value is stored.
-    public func retrieveOrThrow<T: Codable>(type: T.Type, forKey key: any TinyStorageKey) throws -> T? {
+    public func retrieveOrThrow<T: Codable & Sendable>(type: T.Type, forKey key: any TinyStorageKey) throws -> sending T? {
         return try dictionaryRepresentation.withLock { dictionaryRepresentation in
             guard let data = dictionaryRepresentation[key.rawValue] else {
                 logger.info("No key \(key.rawValue, privacy: .private) found in storage")
@@ -106,7 +106,7 @@ public final class TinyStorage: Sendable {
                 // This should never fail, as Data is Codable and the the type is Data, but the compiler does not know that T is explicitly data (and I don't believe there's a way to mark this) so the cast is required
                 return data as? T
             } else {
-                return try JSONDecoder().decode(T.self, from: data)
+                return  try JSONDecoder().decode(T.self, from: data) 
             }
         }
     }
@@ -116,7 +116,7 @@ public final class TinyStorage: Sendable {
     /// - Parameters:
     ///   - type: The `Codable`-conforming type that the retrieved value should be decoded into.
     ///   - key: The key at which the value is stored.
-    public func retrieve<T: Codable>(type: T.Type, forKey key: any TinyStorageKey) -> T? {
+    public func retrieve<T: Codable & Sendable>(type: T.Type, forKey key: any TinyStorageKey) -> T? {
         do {
             return try retrieveOrThrow(type: type, forKey: key)
         } catch {
