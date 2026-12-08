@@ -417,7 +417,7 @@ public final class TinyStorage: Sendable {
         var fileCreatedSuccessfully = false
         
         coordinator.coordinate(writingItemAt: fileURL, options: [.forReplacing], error: &fileCoordinatorError) { url in
-            fileCreatedSuccessfully = FileManager.default.createFile(atPath: url.path(), contents: storageDictionaryData, attributes: [.protectionKey: FileProtectionType.none])
+            fileCreatedSuccessfully = FileManager.default.createFile(atPath: url.path(percentEncoded: false), contents: storageDictionaryData, attributes: [.protectionKey: FileProtectionType.none])
         }
         
         if let fileCoordinatorError {
@@ -534,7 +534,7 @@ public final class TinyStorage: Sendable {
         guard !Self.isBeingUsedInXcodePreview else { return }
         
         // Watch the directory rather than the file, as atomic writing will delete the old file which makes tracking it difficult otherwise
-        let fileSystemRepresentation = FileManager.default.fileSystemRepresentation(withPath: directoryURL.path())
+        let fileSystemRepresentation = FileManager.default.fileSystemRepresentation(withPath: directoryURL.path(percentEncoded: false))
         let fileDescriptor = open(fileSystemRepresentation, O_EVTONLY)
         
         guard fileDescriptor > 0 else {

@@ -257,8 +257,31 @@ class TinyStorageTests: XCTestCase {
         
         //update it
         storage.store("someValue", forKey: someUnusedKey)
+        if !TinyStorageItemNotifier<String>.isAppActive {
+            // The test runner isn't a foreground app, so the update is queued until the app becomes active.
+            XCTAssertFalse(observedObject.shouldUpdateFlag)
+            #if os(iOS) || os(tvOS) || targetEnvironment(macCatalyst)
+            NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+            #elseif os(macOS)
+            NotificationCenter.default.post(name: NSApplication.didBecomeActiveNotification, object: nil)
+            #endif
+        }
         XCTAssertTrue(observedObject.shouldUpdateFlag)
-        
+
+    }
+
+    /// A store inside a directory whose path has a space (like Application Support) must be created,
+    /// reopened, and watched without hitting an assertion.
+    func testDirectoryWithSpaceInPath() {
+        let directory = tempDirectoryURL.appending(path: "Application Support", directoryHint: .isDirectory)
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+        let first = TinyStorage(insideDirectory: directory, name: "Settings")
+        first.store(42, forKey: "answer")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: first.fileURL.path(percentEncoded: false)))
+
+        let reopened = TinyStorage(insideDirectory: directory, name: "Settings")
+        XCTAssertEqual(reopened.integer(forKey: "answer"), 42)
     }
     
 }
